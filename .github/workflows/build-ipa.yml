@@ -1,0 +1,56 @@
+name: Build Sideloadable iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm install
+
+      - name: Generate native iOS project (Expo Prebuild)
+        run: npx expo prebuild --platform ios --clean --non-interactive
+
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+
+      - name: Build unsigned Release .app
+        run: |
+          xcodebuild \
+            -workspace ios/FretGlass.xcworkspace \
+            -scheme FretGlass \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package FretGlass.ipa
+        run: |
+          mkdir -p Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/FretGlass.app Payload/
+          zip -r FretGlass.ipa Payload
+
+      - name: Upload FretGlass.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FretGlass-ipa
+          path: FretGlass.ipa
+          retention-days: 30

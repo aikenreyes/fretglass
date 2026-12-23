@@ -1,0 +1,30 @@
+{
+  "name": "fretglass",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "latest",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "latest",
+    "expo-blur": "latest",
+    "expo-glass-effect": "latest",
+    "expo-haptics": "latest",
+    "expo-linear-gradient": "latest",
+    "expo-status-bar": "latest",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "latest",
+    "react-native-svg": "15.16.0"
+  },
+  "devDependencies": {
+    "@types/react": "latest",
+    "typescript": "~6.0.3"
+  },
+  "private": true
+}

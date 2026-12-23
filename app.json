@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "FretGlass",
+    "slug": "fretglass",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fretglass.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0F1A"
+      }
+    }
+  }
+}
