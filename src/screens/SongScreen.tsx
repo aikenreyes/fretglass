@@ -33,6 +33,21 @@ function formatVotes(votes: number): string {
   return String(votes);
 }
 
+function formatFretOrdinal(fret: number): string {
+  const mod100 = fret % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${fret}th fret`;
+  switch (fret % 10) {
+    case 1:
+      return `${fret}st fret`;
+    case 2:
+      return `${fret}nd fret`;
+    case 3:
+      return `${fret}rd fret`;
+    default:
+      return `${fret}th fret`;
+  }
+}
+
 export function SongScreen({ song, isSaved, onToggleSave, onBack }: SongScreenProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -201,37 +216,50 @@ export function SongScreen({ song, isSaved, onToggleSave, onBack }: SongScreenPr
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Metadata Chips */}
-          <View style={styles.metaChips}>
-            {loadedTab?.capo ? (
-              <LiquidSurface style={styles.metaChip}>
-                <Text style={[styles.metaChipText, { color: theme.textSecondary }]}>
-                  Capo {loadedTab.capo}
-                </Text>
-              </LiquidSurface>
-            ) : null}
-            {loadedTab?.tuning ? (
-              <LiquidSurface style={styles.metaChip}>
-                <Text style={[styles.metaChipText, { color: theme.textSecondary }]}>
-                  {loadedTab.tuning}
-                </Text>
-              </LiquidSurface>
-            ) : null}
-            {loadedTab?.tonality ? (
-              <LiquidSurface style={styles.metaChip}>
-                <Text style={[styles.metaChipText, { color: theme.textSecondary }]}>
-                  Key: {transposeChord(loadedTab.tonality, transpose)}
-                </Text>
-              </LiquidSurface>
-            ) : null}
-            {loadedTab?.difficulty ? (
-              <LiquidSurface style={styles.metaChip}>
-                <Text style={[styles.metaChipText, { color: theme.textSecondary }]}>
-                  {loadedTab.difficulty}
-                </Text>
-              </LiquidSurface>
-            ) : null}
-          </View>
+          {/* Guitar Setup Card: Capo & Tuning */}
+          <LiquidSurface style={styles.setupCard}>
+            <View style={styles.setupCol}>
+              <Text style={[styles.setupLabel, { color: theme.textMuted }]}>CAPO</Text>
+              <Text
+                style={[
+                  styles.setupValue,
+                  { color: loadedTab?.capo ? theme.accent : theme.text },
+                ]}
+              >
+                {loadedTab?.capo ? formatFretOrdinal(loadedTab.capo) : 'No capo'}
+              </Text>
+            </View>
+
+            <View style={[styles.setupDivider, { backgroundColor: theme.surfaceBorder }]} />
+
+            <View style={[styles.setupCol, styles.setupColWide]}>
+              <Text style={[styles.setupLabel, { color: theme.textMuted }]}>TUNING</Text>
+              <Text style={[styles.setupValue, { color: theme.text }]} numberOfLines={1}>
+                {loadedTab?.tuningName ? `${loadedTab.tuningName} · ` : ''}
+                {loadedTab?.tuning ?? 'E A D G B E'}
+              </Text>
+            </View>
+          </LiquidSurface>
+
+          {/* Extra Metadata Chips (Key & Difficulty) */}
+          {loadedTab?.tonality || loadedTab?.difficulty ? (
+            <View style={styles.metaChips}>
+              {loadedTab?.tonality ? (
+                <LiquidSurface style={styles.metaChip}>
+                  <Text style={[styles.metaChipText, { color: theme.textSecondary }]}>
+                    Key: {transposeChord(loadedTab.tonality, transpose)}
+                  </Text>
+                </LiquidSurface>
+              ) : null}
+              {loadedTab?.difficulty ? (
+                <LiquidSurface style={styles.metaChip}>
+                  <Text style={[styles.metaChipText, { color: theme.textSecondary }]}>
+                    Difficulty: {loadedTab.difficulty}
+                  </Text>
+                </LiquidSurface>
+              ) : null}
+            </View>
+          ) : null}
 
           {/* Quick Chord Strip (tap any chord to see diagram) */}
           {uniqueChords.length > 0 ? (
@@ -485,6 +513,34 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 6,
+  },
+  setupCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 12,
+    gap: 14,
+  },
+  setupCol: {
+    gap: 2,
+  },
+  setupColWide: {
+    flex: 1,
+  },
+  setupDivider: {
+    width: 1,
+    height: 28,
+  },
+  setupLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.1,
+  },
+  setupValue: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   metaChips: {
     flexDirection: 'row',

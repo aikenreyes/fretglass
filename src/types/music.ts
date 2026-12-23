@@ -45,6 +45,7 @@ export interface LoadedTab {
   content: string;
   capo?: number;
   tuning?: string;
+  tuningName?: string;
   difficulty?: string;
   tonality?: string;
   /** Chord voicings extracted directly from Ultimate Guitar's applicature payload when available */

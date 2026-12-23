@@ -161,16 +161,77 @@ function parseApplicature(rawApplicature: any): Record<string, ChordVoicing[]> |
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+const KNOWN_TUNINGS: Record<string, string> = {
+  'E A D G B E': 'Standard',
+  'D# G# C# F# A# D#': 'Half-Step Down',
+  'Eb Ab Db Gb Bb Eb': 'Half-Step Down',
+  'D G C F A D': 'Full-Step Down',
+  'D A D G B E': 'Drop D',
+  'C# G# C# F# A# D#': 'Drop C#',
+  'Db Ab Db Gb Bb Eb': 'Drop Db',
+  'C G C F A D': 'Drop C',
+  'D A D G A D': 'DADGAD',
+  'D G D G B D': 'Open G',
+  'D A D F# A D': 'Open D',
+  'E B E G# B E': 'Open E',
+};
+
+function parseCapo(rawMetaCapo: any, rawTabCapo: any, content: string): number | undefined {
+  const candidates = [rawMetaCapo, rawTabCapo];
+  for (const val of candidates) {
+    if (typeof val === 'number' && val > 0) return val;
+    if (typeof val === 'string') {
+      const m = val.match(/(\d+)/);
+      if (m && Number(m[1]) > 0) return Number(m[1]);
+    }
+  }
+
+  // Fallback: inspect top header lines of tab text for "Capo 2" / "Capo: 3rd fret"
+  const headerLines = content.split('\n').slice(0, 15).join('\n');
+  const textMatch = headerLines.match(/\bcapo\b\s*(?:on|at|:)?\s*(?:fret\s*)?(\d{1,2})\b/i);
+  if (textMatch) {
+    const n = Number(textMatch[1]);
+    if (n > 0 && n <= 12) return n;
+  }
+
+  return undefined;
+}
+
+function parseTuning(rawTuning: any): { tuning: string; tuningName: string } {
+  let value = 'E A D G B E';
+  let name = '';
+
+  if (typeof rawTuning === 'string' && rawTuning.trim()) {
+    value = rawTuning.trim();
+  } else if (rawTuning && typeof rawTuning === 'object') {
+    if (typeof rawTuning.value === 'string' && rawTuning.value.trim()) {
+      value = rawTuning.value.trim();
+    }
+    if (typeof rawTuning.name === 'string' && rawTuning.name.trim()) {
+      name = rawTuning.name.trim();
+    }
+  }
+
+  const normalizedNotes = value.replace(/\s+/g, ' ').trim();
+  if (!name) {
+    name = KNOWN_TUNINGS[normalizedNotes] ?? 'Custom';
+  }
+
+  return { tuning: normalizedNotes, tuningName: name };
+}
+
 /**
  * Fetches and parses a specific Ultimate Guitar tab/chord page by summary or direct URL.
  */
 export async function fetchUltimateGuitarTab(summary: TabVersionSummary): Promise<LoadedTab> {
   if (summary.localContent) {
+    const parsedTuning = parseTuning(summary.tuning);
     return {
       summary,
       content: summary.localContent,
-      capo: summary.capo,
-      tuning: summary.tuning ?? 'E A D G B E',
+      capo: parseCapo(summary.capo, undefined, summary.localContent),
+      tuning: parsedTuning.tuning,
+      tuningName: parsedTuning.tuningName,
       difficulty: summary.difficulty,
       tonality: summary.tonality,
     };
@@ -192,6 +253,7 @@ export async function fetchUltimateGuitarTab(summary: TabVersionSummary): Promis
 
   const meta = tabData?.tab_view?.meta ?? {};
   const tabInfo = tabData?.tab ?? {};
+  const parsedTuning = parseTuning(meta.tuning);
 
   return {
     summary: {
@@ -203,8 +265,9 @@ export async function fetchUltimateGuitarTab(summary: TabVersionSummary): Promis
       rating: Number(tabInfo.rating ?? summary.rating),
     },
     content,
-    capo: typeof meta.capo === 'number' && meta.capo > 0 ? meta.capo : undefined,
-    tuning: meta.tuning?.value ?? 'E A D G B E',
+    capo: parseCapo(meta.capo, tabInfo.capo, content),
+    tuning: parsedTuning.tuning,
+    tuningName: parsedTuning.tuningName,
     difficulty: meta.difficulty,
     tonality: tabInfo.tonality_name,
     applicature: parseApplicature(tabData?.tab_view?.applicature),
