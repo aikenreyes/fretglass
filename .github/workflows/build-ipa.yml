@@ -31,9 +31,11 @@ jobs:
 
       - name: Build unsigned Release .app
         run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
           xcodebuild \
-            -workspace ios/FretGlass.xcworkspace \
-            -scheme FretGlass \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath ios/build \
@@ -42,15 +44,16 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package FretGlass.ipa
+      - name: Package AikenGuitar.ipa
         run: |
+          APP_PATH=$(ls -d ios/build/Build/Products/Release-iphoneos/*.app | head -n 1)
           mkdir -p Payload
-          cp -R ios/build/Build/Products/Release-iphoneos/FretGlass.app Payload/
-          zip -r FretGlass.ipa Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r AikenGuitar.ipa Payload
 
-      - name: Upload FretGlass.ipa artifact
+      - name: Upload AikenGuitar.ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FretGlass-ipa
-          path: FretGlass.ipa
+          name: AikenGuitar-ipa
+          path: AikenGuitar.ipa
           retention-days: 30

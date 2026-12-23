@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "FretGlass",
-    "slug": "fretglass",
+    "name": "Aiken Guitar",
+    "slug": "aiken-guitar",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fretglass.app"
+      "bundleIdentifier": "com.aikenguitar.app"
     },
     "android": {
       "adaptiveIcon": {

@@ -193,7 +193,7 @@ export function HomeScreen({ savedSongs, onSelectSong }: HomeScreenProps) {
       {/* Header */}
       <View style={styles.headerRow}>
         <View>
-          <Text style={[styles.brand, { color: theme.text }]}>FretGlass</Text>
+          <Text style={[styles.brand, { color: theme.text }]}>Aiken Guitar</Text>
           <Text style={[styles.tagline, { color: theme.textSecondary }]}>
             Chords & Tabs
           </Text>
